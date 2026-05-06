@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TEDx — L'Arte dell'Ispirazione</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&display=swap"
+        rel="stylesheet">
+
+    <style>
+        /* =============================================
+           VARIABILI
+        ============================================= */
+        :root {
+            --bg: #fbfbf6fc;
+            --surface: #a4a4a4;
+            --border: rgba(0, 0, 0, 0.08);
+            --red: #e8282b;
+            /* TED red */
+            --red-dim: rgba(232, 40, 43, 0.15);
+            --gold: #f1eee7;
+            --text: #222221;
+            --text-dim: rgba(15, 4, 4, 0.477);
+            --card-w: 260px;
+            --card-h: 390px;
+            --card-w-lg: 320px;
+            --card-h-lg: 480px;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Mono', monospace;
+            min-height: 100vh;
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+            overflow-x: hidden;
+            cursor: default;
+        }
+
+        /* Grain overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+            opacity: 0.03;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        /* =============================================
+           HEADER
+        ============================================= */
+        header {
+            padding: 2.5rem 3rem 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1.5rem;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: baseline;
+            gap: 1rem;
+        }
+
+        .logo-ted {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.8rem;
+            font-weight: 600;
+            color: var(--red);
+            letter-spacing: -1px;
+            line-height: 1;
+        }
+
+        .logo-x {
+            font-family: 'DM Mono', monospace;
+            font-size: 1.8rem;
+            font-weight: 300;
+            color: black;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            padding-bottom: 2px;
+        }
+
+        .header-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-weight: 300;
+            font-size: 1.1rem;
+            color: var(--text-dim);
+            text-align: right;
+            line-height: 1.4;
+        }
+
+        .header-title strong {
+            display: block;
+            font-style: normal;
+            font-weight: 600;
+            color: var(--text);
+            font-size: 1.3rem;
+        }
+
+        /* =============================================
+           MAIN LAYOUT
+        ============================================= */
+        main {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: clamp(3rem, 10vw, 8rem);
+            padding: 3rem 2rem;
+            flex-wrap: wrap;
+        }
+
+        /* =============================================
+           MAZZO (SINISTRA)
+        ============================================= */
+        .deck-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0;
+        }
+
+        .deck-wrapper {
+            position: relative;
+            width: var(--card-w);
+            height: var(--card-h);
+            cursor: pointer;
+        }
+
+        /* Carte "sotto" per effetto spessore */
+        .deck-shadow {
+            position: absolute;
+            width: var(--card-w);
+            height: var(--card-h);
+            border-radius: 12px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            transition: transform 0.4s ease;
+        }
+
+        .deck-shadow:nth-child(1) {
+            transform: translate(6px, -6px);
+            opacity: 0.4;
+        }
+
+        .deck-shadow:nth-child(2) {
+            transform: translate(3px, -3px);
+            opacity: 0.6;
+        }
+
+        .deck-top-card {
+            position: absolute;
+            inset: 0;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: var(--surface);
+            overflow: hidden;
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.4s ease;
+            background-image: var(--back-img, none);
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Pattern di default se nessuna immagine */
+        .deck-default-pattern {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .deck-default-pattern .big-red {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 4rem;
+            font-weight: 600;
+            color: var(--red);
+            line-height: 1;
+        }
+
+        .deck-default-pattern .sub-text {
+            font-size: 0.6rem;
+            letter-spacing: 4px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+        }
+
+        /* Bordo decorativo interno */
+        .deck-default-pattern::before {
+            content: '';
+            position: absolute;
+            inset: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 6px;
+            pointer-events: none;
+        }
+
+        .deck-wrapper:hover .deck-top-card {
+            transform: translateY(-6px) scale(1.01);
+            box-shadow: 0 20px 60px rgba(210, 210, 210, 0.6), 0 0 0 1px rgba(210, 210, 210, 0.1);
+        }
+
+        .deck-wrapper:hover .deck-shadow:nth-child(1) {
+            transform: translate(8px, -8px);
+        }
+
+        .deck-wrapper:hover .deck-shadow:nth-child(2) {
+            transform: translate(4px, -4px);
+        }
+
+        .deck-wrapper.empty {
+            cursor: not-allowed;
+            opacity: 0.25;
+            pointer-events: none;
+        }
+
+        /* Contatore */
+        .deck-info {
+            margin-top: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .deck-count {
+            font-size: 0.65rem;
+            letter-spacing: 3px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+        }
+
+        .count-number {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.5rem;
+            font-weight: 300;
+            color: var(--text);
+            line-height: 1;
+            transition: color 0.3s ease;
+        }
+
+        .count-number.low {
+            color: var(--red);
+        }
+
+        /* Separatore */
+        .divider {
+            width: 1px;
+            height: 200px;
+            background: var(--border);
+            align-self: center;
+        }
+
+        /* =============================================
+           CARTA ESTRATTA (DESTRA)
+        ============================================= */
+        .drawn-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .drawn-label {
+            font-size: 0.6rem;
+            letter-spacing: 4px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            height: 1rem;
+            transition: opacity 0.3s ease;
+        }
+
+        /* Contenitore prospettica */
+        .drawn-scene {
+            perspective: 1200px;
+            width: var(--card-w-lg);
+            height: var(--card-h-lg);
+        }
+
+        .drawn-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.9s cubic-bezier(0.175, 0.885, 0.32, 1.1);
+            border-radius: 14px;
+        }
+
+        .drawn-card-inner.flipped {
+            transform: rotateY(180deg);
+        }
+
+        /* Faccia RETRO (visibile di default, ruota fuori) */
+        .drawn-face {
+            position: absolute;
+            inset: 0;
+            border-radius: 14px;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
+            background-size: cover;
+            background-position: center;
+            background-color: var(--surface);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Il RETRO è quello che vedi prima del flip */
+        .drawn-face.back {
+            transform: rotateY(0deg);
+        }
+
+        /* Il FRONTE è quello che vedi dopo il flip */
+        .drawn-face.front {
+            transform: rotateY(180deg);
+        }
+
+        /* Placeholder vuoto */
+        .drawn-placeholder {
+            width: var(--card-w-lg);
+            height: var(--card-h-lg);
+            border-radius: 14px;
+            border: 1px dashed rgba(210, 210, 210, 0.555);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-dim);
+            font-size: 0.7rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        /* Animazione entrata carta */
+        @keyframes cardReveal {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .drawn-scene.entering {
+            animation: cardReveal 0.5s cubic-bezier(0.34, 1.4, 0.64, 1) forwards;
+        }
+
+        /* =============================================
+           FOOTER / CONTROLLI
+        ============================================= */
+        footer {
+            padding: 1.5rem 3rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .empty-msg {
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            color: var(--red);
+            text-transform: uppercase;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .empty-msg.visible {
+            opacity: 1;
+        }
+
+        .reset-btn {
+            background: transparent;
+            color: var(--text-dim);
+            border: 1px solid var(--border);
+            padding: 10px 28px;
+            font-family: 'DM Mono', monospace;
+            font-size: 0.65rem;
+            font-weight: 400;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .reset-btn:hover {
+            color: var(--text);
+            border-color: rgba(210, 210, 210, 0.25);
+            background: rgba(230, 230, 230, 0.04);
+        }
+
+        /* =============================================
+           TOAST FEEDBACK
+        ============================================= */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(10px);
+            background: whitesmoke;
+            border: 1px solid var(--border);
+            color: black;
+            font-size: 0.65rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            padding: 12px 24px;
+            border-radius: 3px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            z-index: 100;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* =============================================
+           RESPONSIVE
+        ============================================= */
+        @media (max-width: 680px) {
+            :root {
+                --card-w: 200px;
+                --card-h: 300px;
+                --card-w-lg: 240px;
+                --card-h-lg: 360px;
+            }
+
+            header {
+                flex-direction: column;
+                gap: 0.5rem;
+                padding: 1.5rem;
+            }
+
+            .header-title {
+                text-align: left;
+            }
+
+            main {
+                gap: 2.5rem;
+                padding: 2rem 1rem;
+            }
+
+            .divider {
+                width: 100px;
+                height: 1px;
+            }
+
+            footer {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header>
+        <div class="logo-area">
+            <span class="logo-ted">TED</span>
+            <span class="logo-x">x · Torino</span>
+        </div>
+        <div class="header-title">
+            <strong>L'Arte dell'Ispirazione</strong>
+            <span>Pesca la tua idea</span>
+        </div>
+    </header>
+
+    <!-- MAIN -->
+    <main>
+        <!-- MAZZO -->
+        <div class="deck-area">
+            <div class="deck-wrapper" id="deckWrapper">
+                <!-- Carte "sotto" per profondità -->
+                <div class="deck-shadow"></div>
+                <div class="deck-shadow"></div>
+                <!-- Carta visibile in cima -->
+                <div class="deck-top-card" id="deckTopCard">
+                    <!--div class="deck-default-pattern">
+                        <span class="big-red">TED</span>
+                        <span class="sub-text">Ispirami</span>
+                    </div-->
+                </div>
+            </div>
+            <div class="deck-info">
+                <span class="deck-count">Carte rimaste</span>
+                <span class="count-number" id="countDisplay">0</span>
+            </div>
+        </div>
+
+        <!-- Divisore -->
+        <div class="divider"></div>
+
+        <!-- CARTA ESTRATTA -->
+        <div class="drawn-area">
+            <span class="drawn-label" id="drawnLabel">— ultima estratta —</span>
+            <div id="drawnScene">
+                <!-- Placeholder iniziale -->
+                <div class="drawn-placeholder" id="drawnPlaceholder">
+                    Nessuna carta
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <span class="empty-msg" id="emptyMsg">Mazzo esaurito</span>
+        <button class="reset-btn" id="resetBtn">↺ &nbsp; Mischia mazzo</button>
+    </footer>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // =============================================
+        // CONFIGURAZIONE
+        // =============================================
+
+        // URL del retro delle carte.
+        const BACK_IMAGE_URL = './Retro_carte_MagIA/1.png';
+
+        // Mazzo con le 24 carte reali.
+        const ORIGINAL_DECK = [
+            { id: 1, front: './Fronte_carte_magia/1.png', label: "Carta 1" },
+            { id: 2, front: './Fronte_carte_magia/2.png', label: "Carta 2" },
+            { id: 3, front: './Fronte_carte_magia/3.png', label: "Carta 3" },
+            { id: 4, front: './Fronte_carte_magia/4.png', label: "Carta 4" },
+            { id: 5, front: './Fronte_carte_magia/5.png', label: "Carta 5" },
+            { id: 6, front: './Fronte_carte_magia/6.png', label: "Carta 6" },
+            { id: 7, front: './Fronte_carte_magia/7.png', label: "Carta 7" },
+            { id: 8, front: './Fronte_carte_magia/8.png', label: "Carta 8" },
+            { id: 9, front: './Fronte_carte_magia/9.png', label: "Carta 9" },
+            { id: 10, front: './Fronte_carte_magia/10.png', label: "Carta 10" },
+            { id: 11, front: './Fronte_carte_magia/11.png', label: "Carta 11" },
+            { id: 12, front: './Fronte_carte_magia/12.png', label: "Carta 12" },
+            { id: 13, front: './Fronte_carte_magia/13.png', label: "Carta 13" },
+            { id: 14, front: './Fronte_carte_magia/14.png', label: "Carta 14" },
+            { id: 15, front: './Fronte_carte_magia/15.png', label: "Carta 15" },
+            { id: 16, front: './Fronte_carte_magia/16.png', label: "Carta 16" },
+            { id: 17, front: './Fronte_carte_magia/17.png', label: "Carta 17" },
+            { id: 18, front: './Fronte_carte_magia/18.png', label: "Carta 18" },
+            { id: 19, front: './Fronte_carte_magia/19.png', label: "Carta 19" },
+            { id: 20, front: './Fronte_carte_magia/20.png', label: "Carta 20" },
+            { id: 21, front: './Fronte_carte_magia/21.png', label: "Carta 21" },
+            { id: 22, front: './Fronte_carte_magia/22.png', label: "Carta 22" },
+            { id: 23, front: './Fronte_carte_magia/23.png', label: "Carta 23" },
+            { id: 24, front: './Fronte_carte_magia/24.png', label: "Carta 24" },
+        ];
+
+        // =============================================
+        // STATO
+        // =============================================
+        let deck = [];
+        let isAnimating = false;
+
+        // =============================================
+        // DOM
+        // =============================================
+        const deckWrapper = document.getElementById('deckWrapper');
+        const deckTopCard = document.getElementById('deckTopCard');
+        const countDisplay = document.getElementById('countDisplay');
+        const drawnScene = document.getElementById('drawnScene');
+        const drawnLabel = document.getElementById('drawnLabel');
+        const emptyMsg = document.getElementById('emptyMsg');
+        const resetBtn = document.getElementById('resetBtn');
+        const toastEl = document.getElementById('toast');
+
+        // =============================================
+        // FISHER-YATES SHUFFLE
+        // =============================================
+        function shuffle(arr) {
+            const a = [...arr];
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        // =============================================
+        // TOAST
+        // =============================================
+        let toastTimer;
+        function showToast(msg, duration = 2200) {
+            clearTimeout(toastTimer);
+            toastEl.textContent = msg;
+            toastEl.classList.add('show');
+            toastTimer = setTimeout(() => toastEl.classList.remove('show'), duration);
+        }
+
+        // =============================================
+        // INIT / RESET
+        // =============================================
+        function init() {
+            deck = shuffle(ORIGINAL_DECK);
+            isAnimating = false;
+
+            // Aggiorna mazzo
+            updateDeckUI();
+
+            // Applica immagine retro se definita
+            if (BACK_IMAGE_URL) {
+                deckTopCard.style.backgroundImage = `url('${BACK_IMAGE_URL}')`;
+            }
+
+            // Reset area carta estratta → placeholder
+            drawnScene.innerHTML = `<div class="drawn-placeholder" id="drawnPlaceholder">Nessuna carta</div>`;
+            drawnLabel.textContent = '— ultima estratta —';
+
+            // Nascondi messaggi
+            emptyMsg.classList.remove('visible');
+
+            showToast(`${deck.length} carte mescolate`);
+        }
+
+        // =============================================
+        // AGGIORNA UI MAZZO
+        // =============================================
+        function updateDeckUI() {
+            const n = deck.length;
+            countDisplay.textContent = n;
+
+            // Colore quando poche carte rimaste
+            if (n <= 2 && n > 0) {
+                countDisplay.classList.add('low');
+            } else {
+                countDisplay.classList.remove('low');
+            }
+
+            // Mazzo vuoto
+            if (n === 0) {
+                deckWrapper.classList.add('empty');
+                emptyMsg.classList.add('visible');
+            } else {
+                deckWrapper.classList.remove('empty');
+                emptyMsg.classList.remove('visible');
+            }
+        }
+
+        // =============================================
+        // ESTRAI CARTA
+        // =============================================
+        function drawCard() {
+            if (deck.length === 0 || isAnimating) return;
+            isAnimating = true;
+
+            // Prendi dall'alto (shift = più intuitivo di pop)
+            const card = deck.shift();
+            updateDeckUI();
+
+            // Costruisci la struttura flip nella zona estratta
+            // Clona l'immagine retro (se definita) altrimenti usa il pattern
+            const backBg = BACK_IMAGE_URL
+                ? `style="background-image:url('${BACK_IMAGE_URL}')"`
+                : '';
+
+            drawnScene.className = 'drawn-scene';
+            drawnScene.innerHTML = `
+                <div class="drawn-card-inner" id="drawnCardInner">
+                    <div class="drawn-face back" ${backBg}>
+                        <!-- div class="deck-default-pattern">
+                            <span class="big-red">TED</span>
+                            <span class="sub-text">Ispirami</span>
+                        </div -->
+                    </div>
+                    <div class="drawn-face front"
+                         style="background-image:url('${card.front}')">
+                    </div>
+                </div>
+            `;
+
+            // Aggiorna label
+            drawnLabel.textContent = card.label || `Carta #${card.id}`;
+
+            // Trigger entrata
+            void drawnScene.offsetWidth; // reflow
+            drawnScene.classList.add('entering');
+
+            // Flip con ritardo per far vedere il retro un momento
+            const inner = document.getElementById('drawnCardInner');
+            setTimeout(() => {
+                inner.classList.add('flipped');
+            }, 350);
+
+            // Sblocca animazioni dopo completamento
+            setTimeout(() => {
+                isAnimating = false;
+            }, 1250);
+
+            // Feedback se ultima carta
+            if (deck.length === 0) {
+                setTimeout(() => showToast('Ultima carta pescata!', 3000), 900);
+            }
+        }
+
+        // =============================================
+        // EVENT LISTENERS
+        // =============================================
+        deckWrapper.addEventListener('click', drawCard);
+        resetBtn.addEventListener('click', init);
+
+        // Tastiera: spazio o freccia su per pescare
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' || e.code === 'ArrowRight') {
+                e.preventDefault();
+                drawCard();
+            }
+            if (e.code === 'KeyR') init();
+        });
+
+        // =============================================
+        // AVVIO
+        // =============================================
+        window.addEventListener('load', init);
+    </script>
+</body>
+
+</html>
